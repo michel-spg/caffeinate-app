@@ -1,0 +1,48 @@
+# Agent Awake
+
+Hält den Mac per `caffeinate` wach, solange Claude Code, Antigravity oder OpenCode arbeiten. Eingerichtet und bedient wird das über eine Mac-App, die als Claude-Artefakt installiert wird.
+
+## Entwickeln
+
+```sh
+npm install
+npm test        # JS-Tests (node:test) und Skript-Tests (bats)
+npm run build   # erzeugt dist/index.html
+```
+
+Vor jedem neuen Release die `version` in `package.json` erhöhen. Nur bei geänderter Version schreibt die App Skript und OpenCode-Plugin neu.
+
+## Installation
+
+1. `npm run build`
+2. `dist/index.html` als Artefakt mit `capabilities: {desktop: {}}` veröffentlichen. **Noch nicht geschehen.** Den Link nach dem ersten Veröffentlichen hier eintragen, damit spätere Versionen dasselbe Artefakt verwenden.
+3. Das Artefakt in der Claude-Desktop-App öffnen und „Als App installieren“ wählen.
+4. In der App auf „Einrichten“ klicken, die Rechte erlauben und die Agents einschalten.
+
+## Funktionsweise
+
+Die Agent-Hooks (bei OpenCode ein Plugin) rufen `~/.agent-awake/bin/agent-awake` auf. Bei `start` laufen ein Wächter und `caffeinate -w <Wächter>`. Der Wächter endet bei `stop`, wenn der Agent-Prozess endet, nach dem Inaktivitäts-Timeout, bei Pause oder (falls eingestellt) im Akkubetrieb. Das funktioniert auch bei geschlossener App.
+
+Vor der ersten Änderung an `~/.claude/settings.json` oder `~/.gemini/config/hooks.json` legt die App eine Sicherung `<datei>.agent-awake.bak` an. Ungültiges JSON wird nie überschrieben.
+
+## Alles entfernen
+
+„Alles entfernen …“ → „Ja, alles entfernen“ nimmt die Hooks und das Plugin heraus, beendet laufende Sessions und verschiebt `~/.agent-awake` in den Papierkorb. Die Sicherungsdateien bleiben liegen.
+
+## Bekannte Einschränkungen
+
+- Beim Zuklappen schläft der Mac trotzdem.
+- Läuft ein Hintergrund-Befehl weiter, nachdem der Agent „fertig“ gemeldet hat, wird nicht mehr wach gehalten.
+- Wurde eine Session durch Pause, Akkubetrieb oder Timeout beendet (etwa nach langem Warten auf eine Freigabe), wird erst beim nächsten `start` wieder wach gehalten. Bei Claude Code und OpenCode ist das in der Regel der nächste Prompt.
+- Nach Esc meldet Claude Code kein „fertig“. Der Mac bleibt bis zum Timeout wach.
+- `OPENCODE_CONFIG` wird nicht ausgewertet. `XDG_CONFIG_HOME` wird beachtet, sofern eine zsh-Login-Shell die Variable kennt.
+
+## Noch auf dem Gerät zu prüfen
+
+Mit installierter App und echten Agents ist noch nichts geprüft:
+
+- Claude Code im Terminal: wach während der Arbeit, auch nach Ende des Hook-Aufrufs; Abbruch mit Esc; Beenden während der Arbeit
+- Code-Tab der Claude-Desktop-App
+- Antigravity (App und CLI): ob Hooks freigeschaltet werden müssen, ob der Matcher `.*` greift, `fullyIdle`
+- OpenCode: Plugin wird geladen, Events kommen an
+- App: Rechte, Menüleiste, Mitteilungen, Pause, „Alles entfernen“

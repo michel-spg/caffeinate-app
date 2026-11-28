@@ -244,3 +244,13 @@ Die Artefakt-Seite muss eine einzige Datei sein. Deshalb gibt es einen kleinen B
 - **Fremde Konfigurationsdateien:** Sicherung vor der ersten Änderung, nur eigene Einträge anfassen, Tests für Zusammenführen und Entfernen.
 - **Hintergrund-Aufgaben:** Startet ein Agent einen Befehl im Hintergrund und beendet dann seinen Durchlauf (`Stop`), wird der Mac nicht mehr wach gehalten, obwohl der Befehl noch läuft. Das ist eine bekannte Einschränkung von v1.
 - **Desktop-API des Artefakts** ist neu. Fällt `full-access` aus, muss die App das klar sagen, statt still nichts zu tun.
+
+### Befunde aus der Umsetzung (Stand 2026-11-28)
+
+- **Agent-PID:** Keine Namensmuster. Das Skript nimmt den ersten Vorfahren, der keine Shell ist. Auf dem Gerät laufende Prozesse heißen u. a. `claude` (Terminal, VS-Code-Erweiterung, Claude-Desktop-App), `agy` und `opencode-cli`.
+- **Gerätetest:** Von Hand aus einer Claude-Code-Session aufgerufen (nicht als Hook, mit eigenem Zustandsordner) koppelte sich das Skript an den Prozess `claude`. `pmset -g assertions` zeigte `PreventUserIdleSystemSleep` von `caffeinate`, nach `stop` nicht mehr.
+- **Ordner:** `~/.gemini/antigravity`, `~/.gemini/antigravity-cli`, `~/.config/opencode` und `~/.opencode` sind auf dem Gerät vorhanden.
+- **JSON ohne `jq`:** Bash-Regex (`=~`), erster Treffer.
+- **Testwerkzeug:** `bats`.
+- **Gleichzeitige Aufrufe:** Sperre per `mkdir`. Sperren, die älter als 10 s sind, gelten als verwaist.
+- **Offen:** Code-Tab der Claude-Desktop-App, Hooks in Antigravity, OpenCode-Plugin und die installierte App sind noch nicht geprüft (siehe README).
