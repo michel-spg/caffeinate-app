@@ -6,7 +6,7 @@ Agent Awake hält deinen Mac wach, solange Claude Code, Antigravity oder OpenCod
 
 ## Installieren und einrichten
 
-1. Öffne <https://claude.ai/artifact/7VQnJs5PndSi5fUvrDsrbx> in der **Claude-Desktop-App**. Im Browser lässt sich die App nicht installieren. Das Artefakt ist privat, du musst also mit deinem Konto angemeldet sein.
+1. Öffne dein veröffentlichtes Artefakt (siehe [Installation](../README.md#installation)) in der **Claude-Desktop-App**. Im Browser lässt sich die App nicht installieren.
 2. Wähle im Menü des Artefakts **„Als App installieren“**.
 3. Klicke in der neuen App auf **„Einrichten“** und erlaube die Rechte:
 
