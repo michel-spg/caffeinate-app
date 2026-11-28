@@ -1,0 +1,11 @@
+export const AA_HOME = '~/.agent-awake';
+export const SCRIPT = '~/.agent-awake/bin/agent-awake';
+export const SCRIPT_SHELL = '"$HOME/.agent-awake/bin/agent-awake"';
+export const VERSION_FILE = '~/.agent-awake/version';
+export const CONFIG_FILE = '~/.agent-awake/config.json';
+export const CLAUDE_DIR = '~/.claude';
+export const CLAUDE_SETTINGS = '~/.claude/settings.json';
+export const GEMINI_DIRS = ['~/.gemini/antigravity', '~/.gemini/antigravity-cli'];
+export const AG_HOOKS = '~/.gemini/config/hooks.json';
+export const OPENCODE_DIRS = ['~/.config/opencode', '~/.opencode'];
+export const OPENCODE_PLUGIN = '~/.config/opencode/plugins/agent-awake.js';
