@@ -254,5 +254,5 @@ Die Artefakt-Seite muss eine einzige Datei sein. Deshalb gibt es einen kleinen B
 - **Testwerkzeug:** `bats`.
 - **Gleichzeitige Aufrufe:** Sperre per `mkdir`. Sperren, die älter als 10 s sind, gelten als verwaist.
 - **Claude-Code-Hooks:** Auf dem Gerät erfassen sie eine echte Session, und `caffeinate` läuft nach dem Ende des Hook-Aufrufs weiter.
-- **OpenCode:** Version 2.4.2 lehnt Plugins im Format von OpenCode 1.x ab. Das Plugin wurde auf die 2.x-Schnittstelle umgestellt (Event-Formate aus `/openapi.json`). Es wird jetzt ohne Fehler geladen. Ob eine Session erkannt wird, ist noch nicht bestätigt.
-- **Offen:** OpenCode-Sessions, Code-Tab der Claude-Desktop-App, Hooks in Antigravity sowie die übrigen Funktionen der installierten App (siehe README).
+- **OpenCode:** Version 2.4.2 lehnt Plugins im Format von OpenCode 1.x ab. Das Plugin wurde auf die 2.x-Schnittstelle umgestellt (Event-Formate aus `/openapi.json`). Damit funktioniert OpenCode auf dem Gerät (vom Nutzer bestätigt).
+- **Offen:** Code-Tab der Claude-Desktop-App, Hooks in Antigravity sowie die übrigen Funktionen der installierten App (siehe README).

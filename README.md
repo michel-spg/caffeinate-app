@@ -44,10 +44,9 @@ Vor der ersten Änderung an `~/.claude/settings.json` oder `~/.gemini/config/hoo
 
 ## Noch auf dem Gerät zu prüfen
 
-Bestätigt ist bisher: Die Claude-Code-Hooks erfassen eine Session, und `caffeinate` läuft nach dem Ende des Hook-Aufrufs weiter. Offen sind:
+Bestätigt ist bisher: Die Claude-Code-Hooks erfassen eine Session, und `caffeinate` läuft nach dem Ende des Hook-Aufrufs weiter. OpenCode 2.4.2 funktioniert ebenfalls. Offen sind:
 
 - Claude Code: Abbruch mit Esc; Beenden während der Arbeit
 - Code-Tab der Claude-Desktop-App
 - Antigravity (App und CLI): ob Hooks freigeschaltet werden müssen, ob der Matcher `.*` greift, `fullyIdle`
-- OpenCode: Das Plugin wird geladen; ob Sessions erkannt werden, ist noch nicht bestätigt
 - App: Rechte, Menüleiste, Mitteilungen, Pause, „Alles entfernen“
