@@ -2,6 +2,10 @@
 
 Hält den Mac per `caffeinate` wach, solange Claude Code, Antigravity oder OpenCode arbeiten. Eingerichtet und bedient wird das über eine Mac-App, die als Claude-Artefakt installiert wird.
 
+Die veröffentlichte App ist noch Version 0.1.0 und enthält das alte OpenCode-Plugin. Version 0.1.1 muss noch veröffentlicht werden.
+
+Zur Bedienung der App siehe die [Anleitung](docs/ANLEITUNG.md).
+
 ## Entwickeln
 
 ```sh
@@ -35,14 +39,15 @@ Vor der ersten Änderung an `~/.claude/settings.json` oder `~/.gemini/config/hoo
 - Läuft ein Hintergrund-Befehl weiter, nachdem der Agent „fertig“ gemeldet hat, wird nicht mehr wach gehalten.
 - Wurde eine Session durch Pause, Akkubetrieb oder Timeout beendet (etwa nach langem Warten auf eine Freigabe), wird erst beim nächsten `start` wieder wach gehalten. Bei Claude Code und OpenCode ist das in der Regel der nächste Prompt.
 - Nach Esc meldet Claude Code kein „fertig“. Der Mac bleibt bis zum Timeout wach.
+- Unterstützt wird nur OpenCode 2.x.
 - `OPENCODE_CONFIG` wird nicht ausgewertet. `XDG_CONFIG_HOME` wird beachtet, sofern eine zsh-Login-Shell die Variable kennt.
 
 ## Noch auf dem Gerät zu prüfen
 
-Mit installierter App und echten Agents ist noch nichts geprüft:
+Bestätigt ist bisher: Die Claude-Code-Hooks erfassen eine Session, und `caffeinate` läuft nach dem Ende des Hook-Aufrufs weiter. Offen sind:
 
-- Claude Code im Terminal: wach während der Arbeit, auch nach Ende des Hook-Aufrufs; Abbruch mit Esc; Beenden während der Arbeit
+- Claude Code: Abbruch mit Esc; Beenden während der Arbeit
 - Code-Tab der Claude-Desktop-App
 - Antigravity (App und CLI): ob Hooks freigeschaltet werden müssen, ob der Matcher `.*` greift, `fullyIdle`
-- OpenCode: Plugin wird geladen, Events kommen an
+- OpenCode: Das Plugin wird geladen; ob Sessions erkannt werden, ist noch nicht bestätigt
 - App: Rechte, Menüleiste, Mitteilungen, Pause, „Alles entfernen“

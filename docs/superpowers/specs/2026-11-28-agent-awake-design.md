@@ -67,7 +67,7 @@ Lokale KI-Coding-Agents laufen oft lange. Geht der Mac währenddessen in den Ruh
 |---|---|---|---|---|---|
 | Claude Code | `~/.claude/settings.json` → `hooks` | `UserPromptSubmit` | `PreToolUse`/`PostToolUse`, `Notification` | `Stop`, `StopFailure`, `SessionEnd` | stdin `session_id` |
 | Antigravity | `~/.gemini/config/hooks.json`, gilt für App, CLI und IDE; Top-Level-Schlüssel = Hook-Name | `PreInvocation` (vor **jedem** Modellaufruf, daher idempotent behandeln) | `PreToolUse`/`PostToolUse`, `PostInvocation` | `Stop` (Feld `fullyIdle`) | stdin `conversationId` |
-| OpenCode | Plugin-Datei in `~/.config/opencode/plugins/` | `session.status` = busy | `tool.execute.after` | `session.idle`, `session.status` = idle, `session.deleted`, `session.error` | `sessionID` im Event |
+| OpenCode (2.x) | Plugin-Datei in `~/.config/opencode/plugins/` | `session.execution.started` | `session.step.started`, `session.tool.called`/`success`/`failed` | `session.execution.succeeded`/`failed`/`interrupted` (außer Grund `superseded`), `session.deleted` | `data.sessionID` im Event |
 
 Wichtige Eigenheiten:
 - Bei Claude Code wird Text auf stdout von `UserPromptSubmit` dem Prompt als Kontext hinzugefügt. Antigravity erwartet auf stdout nur JSON. **Das Skript schreibt deshalb nie etwas auf stdout.**
@@ -144,7 +144,7 @@ Jeder Hook-Befehl ist abgesichert, damit ein gelöschtes Skript nie einen Agent 
 
   Eigene Einträge sind am Befehlspfad `/.agent-awake/bin/agent-awake` erkennbar. Beim Entfernen verschwinden nur diese. Vor der ersten Änderung wird eine Sicherung `settings.json.agent-awake.bak` angelegt.
 - **Antigravity:** In `~/.gemini/config/hooks.json` kommt ein eigener Top-Level-Schlüssel `"agent-awake"` mit `PreInvocation` → `start`, `PostToolUse` → `beat` und `Stop` → `stop` (nur wenn `fullyIdle` wahr ist; die Prüfung übernimmt das Skript). Entfernen heißt: diesen Schlüssel löschen. Andere Schlüssel bleiben unberührt. Datei und Ordner werden angelegt, falls sie fehlen. Sicherung wie oben.
-- **OpenCode:** Die Datei `~/.config/opencode/plugins/agent-awake.js` wird geschrieben bzw. gelöscht (`OPENCODE_CONFIG` und `XDG_CONFIG_HOME` werden beachtet). Das Plugin ruft das Skript über die Bun-Shell auf und übergibt `sessionID` sowie `AGENT_AWAKE_PID = process.pid`.
+- **OpenCode:** Die Datei `~/.config/opencode/plugins/agent-awake.js` wird geschrieben bzw. gelöscht (`XDG_CONFIG_HOME` wird beachtet; `OPENCODE_CONFIG` wird in v1 nicht ausgewertet). Das Plugin (Standard-Export mit `id` und `setup`) abonniert die Events, ruft das Skript über `node:child_process` auf und übergibt `sessionID` sowie `AGENT_AWAKE_PID = process.pid`.
 
 Die App erkennt pro Agent drei Zustände: **nicht gefunden** (kein Konfig-Ordner), **verfügbar** (gefunden, Integration aus) und **aktiv** (Integration eingetragen). Hat jemand die Konfiguration von Hand verändert, zeigt die App das an und repariert sie auf Klick.
 
@@ -253,4 +253,6 @@ Die Artefakt-Seite muss eine einzige Datei sein. Deshalb gibt es einen kleinen B
 - **JSON ohne `jq`:** Bash-Regex (`=~`), erster Treffer.
 - **Testwerkzeug:** `bats`.
 - **Gleichzeitige Aufrufe:** Sperre per `mkdir`. Sperren, die älter als 10 s sind, gelten als verwaist.
-- **Offen:** Code-Tab der Claude-Desktop-App, Hooks in Antigravity, OpenCode-Plugin und die installierte App sind noch nicht geprüft (siehe README).
+- **Claude-Code-Hooks:** Auf dem Gerät erfassen sie eine echte Session, und `caffeinate` läuft nach dem Ende des Hook-Aufrufs weiter.
+- **OpenCode:** Version 2.4.2 lehnt Plugins im Format von OpenCode 1.x ab. Das Plugin wurde auf die 2.x-Schnittstelle umgestellt (Event-Formate aus `/openapi.json`). Es wird jetzt ohne Fehler geladen. Ob eine Session erkannt wird, ist noch nicht bestätigt.
+- **Offen:** OpenCode-Sessions, Code-Tab der Claude-Desktop-App, Hooks in Antigravity sowie die übrigen Funktionen der installierten App (siehe README).
