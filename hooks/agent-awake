@@ -90,10 +90,28 @@ agent_pid() {
   printf '%s' "${AGENT_AWAKE_PID:-$PPID}"
 }
 
+on_battery() {
+  case "$($POWER_CMD 2>/dev/null)" in
+    *"Battery Power"*) return 0 ;;
+  esac
+  return 1
+}
+
+# Darf bei den aktuellen Einstellungen nicht wach gehalten werden?
+blocked() {
+  [ "$(cfg paused false)" = "true" ] && return 0
+  [ "$(cfg onlyOnAC false)" = "true" ] && on_battery
+}
+
+cmd_beat() {
+  read_session "$1"
+  [ -f "$MARKER" ] && touch -c "$MARKER"
+}
+
 cmd_start() {
   local agent="$1" pid cwd flags="-i" watchdog caffeinate i=0
   read_session "$agent"
-  [ "$(cfg paused false)" = "true" ] && return 0
+  blocked && return 0
   mkdir -p "$SESSIONS"
   lock "$agent-$SID" || return 0
   if is_watchdog "$(marker_field "$MARKER" watchdogPid)" "$MARKER"; then
@@ -124,13 +142,27 @@ cmd_start() {
   done
 }
 
+timed_out() {
+  local minutes seen
+  minutes=$(cfg inactivityTimeoutMinutes 30)
+  case "$minutes" in
+    '' | *[!0-9]*) minutes=30 ;;
+  esac
+  seen=$(date -r "$1" +%s) || return 1
+  [ $(($(date +%s) - seen)) -gt $((10#$minutes * 60)) ]
+}
+
 cmd_watch() {
-  local marker="$1"
+  local marker="$1" agent_pid="$2"
   while :; do
     sleep "$INTERVAL"
     [ -f "$marker" ] || return 0
     # Gehört der Marker inzwischen einem anderen Wächter, nichts anfassen.
     [ "$(marker_field "$marker" watchdogPid)" = "$$" ] || return 0
+    if ! kill -0 "$agent_pid" 2>/dev/null || timed_out "$marker" || blocked; then
+      rm -f "$marker"
+      return 0
+    fi
   done
 }
 
@@ -191,7 +223,7 @@ main() {
     status) cmd_status ;;
     stop-all) cmd_stop_all ;;
     _watch) cmd_watch "${2:-}" "${3:-}" ;;
-    start | stop)
+    start | beat | stop)
       case "$agent" in
         claude | antigravity | opencode) "cmd_$cmd" "$agent" ;;
       esac
