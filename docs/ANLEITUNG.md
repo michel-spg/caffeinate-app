@@ -2,7 +2,7 @@
 
 Agent Awake hält deinen Mac wach, solange Claude Code, Antigravity oder OpenCode **arbeiten**. Danach darf er wieder normal schlafen. Eine geöffnete Session, in der nichts passiert, hält ihn nicht wach.
 
-> **Stand 2026-11-28:** Bestätigt ist bisher nur die Erkennung von Claude Code. OpenCode (nur Version 2.x) und Antigravity sind noch nicht bestätigt. Die veröffentlichte App ist noch Version 0.1.0: Klicke bei OpenCode nicht auf „Reparieren“, bis 0.1.1 veröffentlicht ist. Verhält sich etwas anders als hier beschrieben, hilft der Abschnitt [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt).
+> **Stand 2026-11-28:** Bestätigt ist bisher nur die Erkennung von Claude Code. OpenCode (nur Version 2.x) und Antigravity sind noch nicht bestätigt. Verhält sich etwas anders als hier beschrieben, hilft der Abschnitt [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt).
 
 ## Installieren und einrichten
 

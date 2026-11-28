@@ -2,7 +2,7 @@
 
 Hält den Mac per `caffeinate` wach, solange Claude Code, Antigravity oder OpenCode arbeiten. Eingerichtet und bedient wird das über eine Mac-App, die als Claude-Artefakt installiert wird.
 
-Die veröffentlichte App ist noch Version 0.1.0 und enthält das alte OpenCode-Plugin. Version 0.1.1 muss noch veröffentlicht werden.
+Veröffentlicht ist Version 0.1.1.
 
 Zur Bedienung der App siehe die [Anleitung](docs/ANLEITUNG.md).
 
