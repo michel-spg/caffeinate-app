@@ -15,7 +15,7 @@ Vor jedem neuen Release die `version` in `package.json` erhöhen. Nur bei geänd
 ## Installation
 
 1. `npm run build`
-2. `dist/index.html` als Artefakt mit `capabilities: {desktop: {}}` veröffentlichen. **Noch nicht geschehen.** Den Link nach dem ersten Veröffentlichen hier eintragen, damit spätere Versionen dasselbe Artefakt verwenden.
+2. `dist/index.html` mit `capabilities: {desktop: {}}` in dasselbe Artefakt veröffentlichen: <https://claude.ai/artifact/7VQnJs5PndSi5fUvrDsrbx> (privat). Aus einer neuen Claude-Session diese Adresse als Ziel angeben, sonst entsteht ein zweites Artefakt.
 3. Das Artefakt in der Claude-Desktop-App öffnen und „Als App installieren“ wählen.
 4. In der App auf „Einrichten“ klicken, die Rechte erlauben und die Agents einschalten.
 
