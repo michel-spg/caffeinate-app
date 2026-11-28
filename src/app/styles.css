@@ -1,1 +1,45 @@
-body { margin: 0; }
+/* Eine Spalte wie ein macOS-Einstellungsfenster, Kaffeebraun als Akzent. */
+:root {
+  --bg: #f4f1ee; --card: #fffdfb; --fg: #231c18; --muted: #6f625a; --line: #e2dad4;
+  --accent: #7a4b32; --on-accent: #fff8f1; --danger: #a3261d; --awake: #2f7d46; --paused: #a66a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d1916; --card: #28221e; --fg: #f1eae4; --muted: #b2a49a; --line: #3a322c;
+    --accent: #d09a74; --on-accent: #231207; --danger: #ff8a80; --awake: #6fcf8b; --paused: #f0b44c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d1916; --card: #28221e; --fg: #f1eae4; --muted: #b2a49a; --line: #3a322c;
+  --accent: #d09a74; --on-accent: #231207; --danger: #ff8a80; --awake: #6fcf8b; --paused: #f0b44c;
+  color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 -apple-system, system-ui, sans-serif; }
+#app { max-width: 560px; margin: 0 auto; padding: 44px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 11px; margin: 0 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.status::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; }
+.status.awake::before { background: var(--awake); border-color: var(--awake); }
+.status.paused::before { background: var(--paused); border-color: var(--paused); }
+ul { list-style: none; margin: 6px 0; padding: 0 0 0 18px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.row { display: flex; align-items: center; gap: 10px; padding: 6px 0; flex-wrap: wrap; }
+.row label { flex: 1; min-width: 0; }
+.state { color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.danger { color: var(--danger); border-color: var(--danger); }
+input[type="number"] { font: inherit; width: 64px; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
+.switch { appearance: none; margin: 0; width: 34px; height: 20px; border-radius: 10px; background: var(--line); position: relative; cursor: pointer; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); transition: left .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { left: 16px; }
+.switch:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.welcome { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.welcome p, .confirm p { margin: 0; }
+.confirm { margin-top: 10px; }
+.error { color: var(--danger); margin: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
