@@ -13,6 +13,7 @@
 ## Global Constraints
 
 - Das Hook-Skript nutzt nur macOS-Bordmittel: `bash`, `ps`, `kill`, `date`, `touch`, `sed`, `caffeinate`, `pmset`. **Kein `jq`, kein Node, kein Python.**
+- Das Skript muss mit **macOS `/bin/bash` 3.2** laufen: keine assoziativen Arrays, kein `mapfile`/`readarray`, kein `${x,,}`/`${x^^}`, kein `&>>`, kein `wait -n`.
 - Die Tests für das Skript laufen unter macOS **und** Linux (Cowork-VM). Deshalb nur portable Aufrufe (`ps -o ppid= -p`, `ps -o comm= -p`, `ps -o command= -p`, `date -r <datei> +%s`, `touch -t`). Mac-spezifische Befehle laufen über Env-Variablen (siehe Task 1).
 - Bei jedem Aufruf aus einem Hook (`start`, `beat`, `stop`, unbekannte Befehle) gilt: **Exit 0, nichts auf stdout, Rückkehr < 200 ms.** stdout schreiben nur `status`, `version` und `_resolve`.
 - Zustandsordner: `~/.agent-awake/` mit `bin/agent-awake`, `config.json`, `version`, `sessions/`, `locks/`, `log` (Log auf 100 KB begrenzt).
