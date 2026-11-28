@@ -1,0 +1,10 @@
+#!/bin/bash
+# Beantwortet "-o ppid= -p N" und "-o comm= -p N" aus ps.tab.
+field="$2"; pid="$4"
+while read -r p pp comm; do
+  if [ "$p" = "$pid" ]; then
+    [ "$field" = "ppid=" ] && echo "  $pp" || echo "$comm"
+    exit 0
+  fi
+done < "$BATS_TEST_TMPDIR/ps.tab"
+exit 1

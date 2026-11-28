@@ -8,6 +8,7 @@ HOME_DIR="${AGENT_AWAKE_HOME:-$HOME/.agent-awake}"
 CAFFEINATE="${AGENT_AWAKE_CAFFEINATE:-/usr/bin/caffeinate}"
 POWER_CMD="${AGENT_AWAKE_POWER_CMD:-/usr/bin/pmset -g batt}"
 INTERVAL="${AGENT_AWAKE_INTERVAL:-30}"
+PS_CMD="${AGENT_AWAKE_PS:-ps}"
 SESSIONS="$HOME_DIR/sessions"
 LOCKS="$HOME_DIR/locks"
 CONFIG="$HOME_DIR/config.json"
@@ -86,8 +87,34 @@ read_session() {
   MARKER="$SESSIONS/$agent-$SID.json"
 }
 
+# Vom Elternprozess aufwärts bis zum ersten Prozess, der keine Shell ist.
+resolve_agent_pid() {
+  local pid="$1" name depth=0
+  while [ "$depth" -lt 10 ] && [ -n "$pid" ] && [ "$pid" -gt 1 ]; do
+    name=$($PS_CMD -o comm= -p "$pid" 2>/dev/null) || break
+    name="${name##*/}"
+    name="${name#-}"
+    case "$name" in
+      '') break ;;
+      sh | bash | zsh | dash | fish | env | nohup | timeout | agent-awake)
+        pid=$($PS_CMD -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+        ;;
+      *)
+        printf '%s' "$pid"
+        return 0
+        ;;
+    esac
+    depth=$((depth + 1))
+  done
+  printf '%s' "$1"
+}
+
 agent_pid() {
-  printf '%s' "${AGENT_AWAKE_PID:-$PPID}"
+  if [ -n "${AGENT_AWAKE_PID:-}" ]; then
+    printf '%s' "$AGENT_AWAKE_PID"
+  else
+    resolve_agent_pid "$PPID"
+  fi
 }
 
 on_battery() {
@@ -176,6 +203,11 @@ end_session() {
 
 cmd_stop() {
   read_session "$1"
+  # Antigravity meldet Stop auch, während noch Hintergrundarbeit läuft.
+  if [ "$1" = "antigravity" ] && [ "$(json_get "$INPUT" fullyIdle)" = "false" ]; then
+    [ -f "$MARKER" ] && touch -c "$MARKER"
+    return 0
+  fi
   [ -f "$MARKER" ] || return 0
   lock "$1-$SID" || return 0
   end_session "$MARKER"
@@ -221,6 +253,10 @@ main() {
   case "$cmd" in
     version) printf '%s\n' "$AGENT_AWAKE_VERSION" ;;
     status) cmd_status ;;
+    _resolve)
+      resolve_agent_pid "${2:-}"
+      printf '\n'
+      ;;
     stop-all) cmd_stop_all ;;
     _watch) cmd_watch "${2:-}" "${3:-}" ;;
     start | beat | stop)
