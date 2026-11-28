@@ -93,3 +93,29 @@ field() { sed -nE "s/.*\"$2\":([0-9]+).*/\1/p" "$1"; }
   start_session s1
   [ -f "$(marker claude s1)" ]
 }
+
+stale_lock() {
+  mkdir -p "$AGENT_AWAKE_HOME/locks/claude-$1.lock"
+  touch -t 202001010000 "$AGENT_AWAKE_HOME/locks/claude-$1.lock"
+}
+
+@test "verwaiste Sperre blockiert start nicht" {
+  stale_lock s1
+  start_session s1
+  [ -f "$(marker claude s1)" ]
+  [ ! -d "$AGENT_AWAKE_HOME/locks/claude-s1.lock" ]
+}
+
+@test "verwaiste Sperre blockiert stop nicht" {
+  start_session s1
+  stale_lock s1
+  echo '{"session_id":"s1"}' | "$SCRIPT" stop claude
+  [ ! -f "$(marker claude s1)" ]
+}
+
+@test "frische Sperre wird nicht gebrochen" {
+  mkdir -p "$AGENT_AWAKE_HOME/locks/claude-s1.lock"
+  start_session s1
+  [ ! -f "$(marker claude s1)" ]
+  [ -d "$AGENT_AWAKE_HOME/locks/claude-s1.lock" ]
+}

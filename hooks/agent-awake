@@ -58,9 +58,18 @@ unlock() {
   LOCK=""
 }
 
+# Eine Sperre lebt nur Millisekunden. Ist sie älter, wurde ihr Besitzer hart beendet
+# (Neustart, SIGKILL) und die Aufräum-Falle lief nie.
+drop_stale_lock() {
+  local since
+  since=$(date -r "$1" +%s 2>/dev/null) || return 0
+  [ $(($(date +%s) - since)) -gt 10 ] && rmdir "$1" 2>/dev/null
+}
+
 lock() {
   local dir="$LOCKS/$1.lock" i=0
   mkdir -p "$LOCKS"
+  [ -d "$dir" ] && drop_stale_lock "$dir"
   while [ "$i" -lt 50 ]; do
     if mkdir "$dir" 2>/dev/null; then
       LOCK="$dir"
