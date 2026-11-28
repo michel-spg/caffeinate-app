@@ -1,0 +1,203 @@
+#!/bin/bash
+# agent-awake: hält den Mac wach, solange ein KI-Agent arbeitet.
+# Läuft mit macOS /bin/bash 3.2. Aus Hooks aufgerufen: immer Exit 0, nichts auf stdout.
+AGENT_AWAKE_VERSION="__VERSION__"
+set -u
+
+HOME_DIR="${AGENT_AWAKE_HOME:-$HOME/.agent-awake}"
+CAFFEINATE="${AGENT_AWAKE_CAFFEINATE:-/usr/bin/caffeinate}"
+POWER_CMD="${AGENT_AWAKE_POWER_CMD:-/usr/bin/pmset -g batt}"
+INTERVAL="${AGENT_AWAKE_INTERVAL:-30}"
+SESSIONS="$HOME_DIR/sessions"
+LOCKS="$HOME_DIR/locks"
+CONFIG="$HOME_DIR/config.json"
+LOG="$HOME_DIR/log"
+SELF="$0"
+LOCK=""
+
+# Erster Treffer von "key": <String|Bool|Zahl> in flachem JSON.
+json_get() {
+  local re="\"$2\"[[:space:]]*:[[:space:]]*(\"(([^\"\\\\]|\\\\.)*)\"|true|false|[0-9]+)"
+  [[ $1 =~ $re ]] || return 0
+  case "${BASH_REMATCH[1]}" in
+    \"*) printf '%s' "${BASH_REMATCH[2]}" ;;
+    *) printf '%s' "${BASH_REMATCH[1]}" ;;
+  esac
+}
+
+cfg() {
+  local value=""
+  [ -f "$CONFIG" ] && value=$(json_get "$(cat "$CONFIG")" "$1")
+  printf '%s' "${value:-$2}"
+}
+
+sanitize() {
+  printf '%s' "$1" | LC_ALL=C sed 's/[^A-Za-z0-9._-]/_/g' | tr -d '\n'
+}
+
+json_escape() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
+}
+
+marker_field() {
+  [ -f "$1" ] && json_get "$(cat "$1" 2>/dev/null)" "$2"
+}
+
+# Gehört die PID zum Wächter dieses Markers? Schutz gegen wiederverwendete PIDs.
+is_watchdog() {
+  [ -n "$1" ] && kill -0 "$1" 2>/dev/null || return 1
+  case "$(ps -ww -o command= -p "$1" 2>/dev/null)" in
+    *"_watch $2 "*) return 0 ;;
+  esac
+  return 1
+}
+
+unlock() {
+  [ -n "$LOCK" ] && rmdir "$LOCK" 2>/dev/null
+  LOCK=""
+}
+
+lock() {
+  local dir="$LOCKS/$1.lock" i=0
+  mkdir -p "$LOCKS"
+  while [ "$i" -lt 50 ]; do
+    if mkdir "$dir" 2>/dev/null; then
+      LOCK="$dir"
+      trap unlock EXIT
+      return 0
+    fi
+    sleep 0.02
+    i=$((i + 1))
+  done
+  return 1
+}
+
+# Setzt SID, MARKER und INPUT.
+read_session() {
+  local agent="$1" sid="${AGENT_AWAKE_SESSION:-}"
+  INPUT=""
+  if [ -z "$sid" ]; then
+    [ ! -t 0 ] && INPUT=$(cat)
+    sid=$(json_get "$INPUT" session_id)
+    [ -n "$sid" ] || sid=$(json_get "$INPUT" conversationId)
+    [ -n "$sid" ] || sid="unknown-$(agent_pid)"
+  fi
+  SID=$(sanitize "$sid")
+  MARKER="$SESSIONS/$agent-$SID.json"
+}
+
+agent_pid() {
+  printf '%s' "${AGENT_AWAKE_PID:-$PPID}"
+}
+
+cmd_start() {
+  local agent="$1" pid cwd flags="-i" watchdog caffeinate i=0
+  read_session "$agent"
+  [ "$(cfg paused false)" = "true" ] && return 0
+  mkdir -p "$SESSIONS"
+  lock "$agent-$SID" || return 0
+  if is_watchdog "$(marker_field "$MARKER" watchdogPid)" "$MARKER"; then
+    touch "$MARKER"
+    return 0
+  fi
+  pid=$(agent_pid)
+  cwd=$(json_get "$INPUT" cwd)
+  [ -n "$cwd" ] || cwd=$(json_escape "$PWD")
+  [ "$(cfg keepDisplayOn false)" = "true" ] && flags="-di"
+
+  # 3>&-: keine geerbten Deskriptoren offen halten.
+  nohup "$SELF" _watch "$MARKER" "$pid" </dev/null >/dev/null 2>&1 3>&- &
+  watchdog=$!
+  disown
+  nohup "$CAFFEINATE" "$flags" -w "$watchdog" </dev/null >/dev/null 2>&1 3>&- &
+  caffeinate=$!
+  disown
+
+  printf '{"agent":"%s","sessionId":"%s","agentPid":%s,"watchdogPid":%s,"caffeinatePid":%s,"startedAt":%s,"cwd":"%s"}\n' \
+    "$agent" "$SID" "$pid" "$watchdog" "$caffeinate" "$(date +%s)" "$cwd" >"$MARKER.tmp.$$"
+  mv "$MARKER.tmp.$$" "$MARKER"
+
+  # Die Sperre erst freigeben, wenn der Wächter in der Prozessliste erkennbar ist.
+  while [ "$i" -lt 20 ] && ! is_watchdog "$watchdog" "$MARKER"; do
+    sleep 0.005
+    i=$((i + 1))
+  done
+}
+
+cmd_watch() {
+  local marker="$1"
+  while :; do
+    sleep "$INTERVAL"
+    [ -f "$marker" ] || return 0
+    # Gehört der Marker inzwischen einem anderen Wächter, nichts anfassen.
+    [ "$(marker_field "$marker" watchdogPid)" = "$$" ] || return 0
+  done
+}
+
+end_session() {
+  local marker="$1" watchdog
+  watchdog=$(marker_field "$marker" watchdogPid)
+  rm -f "$marker"
+  is_watchdog "$watchdog" "$marker" && kill "$watchdog" 2>/dev/null
+  return 0
+}
+
+cmd_stop() {
+  read_session "$1"
+  [ -f "$MARKER" ] || return 0
+  lock "$1-$SID" || return 0
+  end_session "$MARKER"
+}
+
+cmd_status() {
+  local marker sep=""
+  printf '['
+  for marker in "$SESSIONS"/*.json; do
+    [ -f "$marker" ] || continue
+    if is_watchdog "$(marker_field "$marker" watchdogPid)" "$marker"; then
+      printf '%s%s' "$sep" "$(cat "$marker")"
+      sep=","
+    else
+      rm -f "$marker"
+    fi
+  done
+  printf ']\n'
+}
+
+cmd_stop_all() {
+  local marker
+  for marker in "$SESSIONS"/*.json; do
+    [ -f "$marker" ] && end_session "$marker"
+  done
+}
+
+# Log nur, wenn der Ordner schon da ist; auf 100 KB begrenzt.
+redirect_log() {
+  if [ -d "$HOME_DIR" ]; then
+    if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 102400 ]; then
+      : >"$LOG"
+    fi
+    exec 2>>"$LOG"
+  else
+    exec 2>/dev/null
+  fi
+}
+
+main() {
+  local cmd="${1:-}" agent="${2:-}"
+  redirect_log
+  case "$cmd" in
+    version) printf '%s\n' "$AGENT_AWAKE_VERSION" ;;
+    status) cmd_status ;;
+    stop-all) cmd_stop_all ;;
+    _watch) cmd_watch "${2:-}" "${3:-}" ;;
+    start | stop)
+      case "$agent" in
+        claude | antigravity | opencode) "cmd_$cmd" "$agent" ;;
+      esac
+      ;;
+  esac
+}
+
+main "$@"
+exit 0
