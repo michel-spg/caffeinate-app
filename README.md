@@ -37,7 +37,9 @@ Vor der ersten Änderung an `~/.claude/settings.json` oder `~/.gemini/config/hoo
 
 - Beim Zuklappen schläft der Mac trotzdem.
 - Läuft ein Hintergrund-Befehl weiter, nachdem der Agent „fertig“ gemeldet hat, wird nicht mehr wach gehalten.
-- Wurde eine Session durch Pause, Akkubetrieb oder Timeout beendet (etwa nach langem Warten auf eine Freigabe), wird erst beim nächsten `start` wieder wach gehalten. Bei Claude Code und OpenCode ist das in der Regel der nächste Prompt.
+- Wurde eine Session durch Pause, Akkubetrieb oder Timeout beendet, wird beim nächsten Werkzeugaufruf des Agents wieder wach gehalten, spätestens beim nächsten Prompt.
+- Eine Claude-Code-Session, die schon vor dem Einrichten lief, kennt die neuen Hooks nicht und wird erst nach ihrem Neustart erkannt.
+- In der Claude-App werden normale Chats und Cowork nicht erkannt, nur der Code-Tab.
 - Nach Esc meldet Claude Code kein „fertig“. Der Mac bleibt bis zum Timeout wach.
 - Unterstützt wird nur OpenCode 2.x.
 - `OPENCODE_CONFIG` wird nicht ausgewertet. `XDG_CONFIG_HOME` wird beachtet, sofern eine zsh-Login-Shell die Variable kennt.

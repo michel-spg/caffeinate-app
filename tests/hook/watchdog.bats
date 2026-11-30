@@ -23,9 +23,35 @@ gone() { echo "[ ! -f \"$(marker claude s1)\" ]"; }
   [ $(( $(date +%s) - $(date -r "$(marker claude s1)" +%s) )) -lt 5 ]
 }
 
-@test "beat ohne Marker legt nichts an" {
-  echo '{"session_id":"s1"}' | "$SCRIPT" beat claude
+@test "beat ohne Marker startet die Session (schon laufender Agent)" {
+  run bash -c "echo '{\"session_id\":\"s1\",\"hook_event_name\":\"PostToolUse\",\"cwd\":\"/tmp/proj\"}' | '$SCRIPT' beat claude"
+  [ "$status" -eq 0 ]; [ -z "$output" ]
+  [ -f "$(marker claude s1)" ]
+  grep -q '"cwd":"/tmp/proj"' "$(marker claude s1)"
+  wait_until '[ -f "$AGENT_AWAKE_HOME/caffeinate.log" ]'
+}
+
+@test "beat ohne Marker über Umgebung (OpenCode) startet die Session" {
+  AGENT_AWAKE_SESSION=s1 "$SCRIPT" beat opencode </dev/null
+  [ -f "$(marker opencode s1)" ]
+}
+
+@test "Notification ohne Marker legt nichts an (kommt auch nach Stop)" {
+  echo '{"session_id":"s1","hook_event_name":"Notification"}' | "$SCRIPT" beat claude
   [ ! -f "$(marker claude s1)" ]
+}
+
+@test "paused: beat ohne Marker legt nichts an" {
+  config '{"paused": true}'
+  echo '{"session_id":"s1","hook_event_name":"PostToolUse"}' | "$SCRIPT" beat claude
+  [ ! -f "$(marker claude s1)" ]
+}
+
+@test "beat mit Marker startet kein zweites caffeinate" {
+  start_session s1
+  echo '{"session_id":"s1","hook_event_name":"PostToolUse"}' | "$SCRIPT" beat claude
+  sleep 0.5
+  [ "$(wc -l < "$AGENT_AWAKE_HOME/caffeinate.log")" -eq 1 ]
 }
 
 @test "Pause beendet laufende Session" {

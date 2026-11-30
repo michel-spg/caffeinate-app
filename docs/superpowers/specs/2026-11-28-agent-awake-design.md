@@ -121,7 +121,7 @@ Die Hook-JSON kommt über stdin. Das Skript liest daraus die Session-ID (`sessio
 
 Endet der Wächter, endet über `-w` automatisch auch `caffeinate`. Der Wächter räumt dabei seinen Marker auf.
 
-**`beat`:** frischt den Marker auf (`touch`), sonst nichts.
+**`beat`:** frischt den Marker auf (`touch`). Fehlt der Marker, startet `beat` die Session wie `start` (Agent arbeitet schon, `start` kam nie an oder die Session endete durch Pause, Akku oder Timeout). Ausnahme: Claude-`Notification` startet nichts, weil sie auch nach `Stop` kommt.
 **`stop`:** entfernt den Marker und beendet den Wächter sofort. Vorher wird geprüft, dass die PID wirklich zum eigenen Wächter gehört, als Schutz gegen wiederverwendete PIDs.
 **`status`:** entfernt tote Marker und gibt die aktiven Sessions als JSON aus. Das ist die einzige Ausgabe auf stdout, und `status` wird nur von der App aufgerufen.
 

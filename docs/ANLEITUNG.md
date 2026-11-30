@@ -77,13 +77,14 @@ Nach **„Fortsetzen“** greift das Wachhalten beim nächsten Arbeitsbeginn. Be
 
 Brichst du Claude Code mit **Esc** ab, meldet es nicht „fertig“. Der Mac bleibt dann bis zum Timeout wach.
 
-Der Timeout gilt auch, während ein Agent **auf deine Freigabe wartet**. Antwortest du erst danach, wird für diese Aufgabe womöglich nicht mehr wach gehalten. Wenn du oft lange weg bist oder einzelne Befehle sehr lange laufen, stelle den Wert höher.
+Der Timeout gilt auch, während ein Agent **auf deine Freigabe wartet**. Antwortest du erst danach, wird ab dem nächsten Werkzeugaufruf des Agents wieder wach gehalten. Läuft ein einzelner Befehl länger als der Timeout, schläft der Mac womöglich mittendrin. Stelle den Wert dann höher.
 
 ## Grenzen
 
 - **Zugeklappter Mac:** Er schläft.
 - **Hintergrund-Befehle:** Meldet der Agent „fertig“, während ein Befehl noch im Hintergrund läuft, wird nicht weiter wach gehalten.
 - **Cloud-Sessions:** Nur Agents, die auf diesem Mac laufen, werden erkannt.
+- **Claude-App:** Erkannt wird nur der Code-Tab. Normale Chats und Cowork laufen nicht als Claude Code auf dem Mac und werden nicht erkannt.
 
 ## Aktualisieren
 

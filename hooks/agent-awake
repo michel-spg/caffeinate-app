@@ -139,14 +139,27 @@ blocked() {
   [ "$(cfg onlyOnAC false)" = "true" ] && on_battery
 }
 
+# Ohne Marker startet beat die Session: Der Agent arbeitet schon, aber sein start
+# kam nie an (Hooks erst später eingerichtet) oder die Session endete durch Pause,
+# Akku oder Timeout. Claude meldet Notification auch nach Stop, das startet nichts.
 cmd_beat() {
   read_session "$1"
-  [ -f "$MARKER" ] && touch -c "$MARKER"
+  if [ -f "$MARKER" ]; then
+    touch -c "$MARKER"
+  elif [ "$(json_get "$INPUT" hook_event_name)" != "Notification" ]; then
+    begin_session "$1"
+  fi
+  return 0
 }
 
 cmd_start() {
+  read_session "$1"
+  begin_session "$1"
+}
+
+# Erwartet SID, MARKER und INPUT aus read_session.
+begin_session() {
   local agent="$1" pid cwd flags="-i" watchdog caffeinate i=0
-  read_session "$agent"
   blocked && return 0
   mkdir -p "$SESSIONS"
   lock "$agent-$SID" || return 0
